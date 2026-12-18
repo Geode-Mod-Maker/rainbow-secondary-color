@@ -4,10 +4,6 @@
 
 using namespace geode::prelude;
 
-// Rainbow speed in degrees per second. Full cycle = 360 / speed seconds.
-// 40 = 9 seconds per cycle. Lower is slower, higher is faster.
-static constexpr float RAINBOW_SPEED = 40.f;
-
 // Converts a hue (0-360) to a fully saturated RGB color
 static ccColor3B hueToRGB(float hue) {
 	float h = std::fmod(hue, 360.f) / 60.f;
@@ -41,8 +37,13 @@ class $modify(RainbowPlayer, PlayerObject) {
 		if (!layer) return;
 		if (this != layer->m_player1 && this != layer->m_player2) return;
 
+		// Speed comes from the mod's settings (degrees per second)
+		float speed = static_cast<float>(
+			Mod::get()->getSettingValue<double>("rainbow-speed")
+		);
+
 		auto fields = m_fields.self();
-		fields->hue = std::fmod(fields->hue + dt * RAINBOW_SPEED, 360.f);
+		fields->hue = std::fmod(fields->hue + dt * speed, 360.f);
 
 		// Only the secondary color changes, the primary is untouched
 		this->setSecondColor(hueToRGB(fields->hue));
